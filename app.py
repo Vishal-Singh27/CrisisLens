@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import base64
 import html
 import json
 from pathlib import Path
@@ -49,6 +50,20 @@ def render_attention_html(token_attention: list[tuple[str, float]]) -> str:
     return "".join(pills)
 
 
+def render_local_image(path: str | Path, caption: str) -> None:
+    """Embed a local PNG inline via base64 to avoid Streamlit Starlette media route issues."""
+    b64 = base64.b64encode(Path(path).read_bytes()).decode("ascii")
+    safe_cap = html.escape(caption)
+    st.markdown(
+        f"<figure style='margin:0 0 1.5rem 0;'>"
+        f"<img src='data:image/png;base64,{b64}' alt='{safe_cap}' "
+        f"style='width:100%;height:auto;border-radius:8px;border:1px solid rgba(128,128,128,0.2);' />"
+        f"<figcaption style='text-align:center;font-size:0.88rem;opacity:0.75;margin-top:6px;'>{safe_cap}</figcaption>"
+        f"</figure>",
+        unsafe_allow_html=True,
+    )
+
+
 def main() -> None:
     st.title("🚨 CrisisLens: Disaster & Climate Crisis Classifier")
     st.markdown(
@@ -79,7 +94,7 @@ def main() -> None:
             st.session_state["tweet_input"] = SAMPLE_CASES[0]
         for i, sample in enumerate(SAMPLE_CASES):
             label = "Crisis" if i < 3 else "Metaphor/Noise"
-            if st.button(f"{label} #{i + 1}", key=f"sample_{i}", use_container_width=True):
+            if st.button(f"{label} #{i + 1}", key=f"sample_{i}", width="stretch"):
                 st.session_state["tweet_input"] = sample
 
     tab1, tab2, tab3 = st.tabs(
@@ -101,9 +116,10 @@ def main() -> None:
                 is_crisis = res["bilstm_label"] == "Informative Crisis"
 
                 with col1:
+                    short_label = "Crisis" if is_crisis else "Non-Crisis"
                     st.metric(
                         "Bi-LSTM + Attention",
-                        res["bilstm_label"],
+                        short_label,
                         delta=res["severity"],
                         delta_color="inverse" if is_crisis else "normal",
                     )
@@ -111,9 +127,10 @@ def main() -> None:
                     st.metric("Crisis Probability", f"{res['bilstm_prob']:.1%}")
                     st.progress(min(max(res["bilstm_prob"], 0.0), 1.0))
                 with col3:
+                    base_short = "Crisis" if res["baseline_label"] == "Informative Crisis" else "Non-Crisis"
                     st.metric(
                         "TF-IDF Baseline (LogReg)",
-                        res["baseline_label"],
+                        base_short,
                         delta=f"{res['baseline_prob']:.1%} prob",
                         delta_color="off",
                     )
@@ -150,7 +167,7 @@ def main() -> None:
                     ", ".join(tok for tok, _ in p["top_trigger_tokens"][:3]) for p in preds
                 ]
                 out_df = out_df.sort_values("crisis_prob", ascending=False).reset_index(drop=True)
-                st.dataframe(out_df, use_container_width=True)
+                st.dataframe(out_df, width="stretch")
                 st.download_button(
                     "Download Triaged Results CSV",
                     data=out_df.to_csv(index=False).encode("utf-8"),
@@ -161,7 +178,7 @@ def main() -> None:
     with tab3:
         st.subheader(f"Held-Out Test Set Metrics ({eda['splits']['test']:,} tweets)")
         metrics_df = pd.DataFrame.from_dict(metrics, orient="index")
-        st.dataframe(metrics_df.style.highlight_max(axis=0, color="#d4edda"), use_container_width=True)
+        st.dataframe(metrics_df.style.highlight_max(axis=0, color="#d4edda"), width="stretch")
 
         st.markdown(
             f"**Dataset ({eda['dataset_name']}):** {eda['raw_rows']:,} raw tweets -> "
@@ -179,7 +196,7 @@ def main() -> None:
         ]
         for path, caption in chart_files:
             if Path(path).exists():
-                st.image(path, caption=caption, use_container_width=True)
+                render_local_image(path, caption)
 
 
 if __name__ == "__main__":
