@@ -2,510 +2,510 @@
   {
     "raw_text": "Flash flood warning issued near Riverside Bridge; water rising rapidly and residents urged to evacuate immediately!",
     "cleaned_text": "flash flood warning issued near riverside bridge water rising rapidly and residents urged to evacuate immediately",
-    "bilstm_prob": 0.9991,
-    "bilstm_label": "Real Disaster",
+    "bilstm_prob": 0.9926,
+    "bilstm_label": "Informative Crisis",
     "severity": "CRITICAL ALERT",
-    "baseline_prob": 0.9219,
-    "baseline_label": "Real Disaster",
+    "baseline_prob": 0.9921,
+    "baseline_label": "Informative Crisis",
     "token_attention": [
       [
         "flash",
-        0.0768
+        0.0927
       ],
       [
         "flood",
-        0.081
+        0.1205
       ],
       [
         "warning",
-        0.0992
+        0.0755
       ],
       [
         "issued",
-        0.1712
+        0.078
       ],
       [
         "near",
-        0.1467
+        0.087
       ],
       [
         "riverside",
-        0.0353
+        0.0774
       ],
       [
         "bridge",
-        0.0782
+        0.0678
       ],
       [
         "water",
-        0.025
+        0.0676
       ],
       [
         "rising",
-        0.026
+        0.0733
       ],
       [
         "rapidly",
-        0.0344
+        0.052
       ],
       [
         "and",
-        0.0329
+        0.029
       ],
       [
         "residents",
-        0.0417
+        0.0527
       ],
       [
         "urged",
-        0.019
+        0.0207
       ],
       [
         "to",
-        0.0211
+        0.0149
       ],
       [
         "evacuate",
-        0.0743
+        0.065
       ],
       [
         "immediately",
-        0.0372
+        0.026
       ]
     ],
     "top_trigger_tokens": [
       [
-        "issued",
-        0.1712
+        "flood",
+        0.1205
+      ],
+      [
+        "flash",
+        0.0927
       ],
       [
         "near",
-        0.1467
+        0.087
       ],
       [
-        "warning",
-        0.0992
-      ],
-      [
-        "flood",
-        0.081
+        "issued",
+        0.078
       ]
     ]
   },
   {
     "raw_text": "13,000 residents receive wildfire evacuation orders in Northern California as smoke engulfs highway.",
     "cleaned_text": "13 000 residents receive wildfire evacuation orders in northern california as smoke engulfs highway",
-    "bilstm_prob": 0.9989,
-    "bilstm_label": "Real Disaster",
+    "bilstm_prob": 0.9904,
+    "bilstm_label": "Informative Crisis",
     "severity": "CRITICAL ALERT",
-    "baseline_prob": 0.9172,
-    "baseline_label": "Real Disaster",
+    "baseline_prob": 0.9397,
+    "baseline_label": "Informative Crisis",
     "token_attention": [
       [
         "13",
-        0.0343
+        0.0498
       ],
       [
         "000",
-        0.0375
+        0.0485
       ],
       [
         "residents",
-        0.0382
+        0.0963
       ],
       [
         "receive",
-        0.0186
+        0.0656
       ],
       [
         "wildfire",
-        0.1465
+        0.0869
       ],
       [
         "evacuation",
-        0.0835
+        0.0769
       ],
       [
         "orders",
-        0.0797
+        0.0665
       ],
       [
         "in",
-        0.0832
+        0.0545
       ],
       [
         "northern",
-        0.162
+        0.0597
       ],
       [
         "california",
-        0.1775
+        0.0598
       ],
       [
         "as",
-        0.0447
+        0.0586
       ],
       [
         "smoke",
-        0.0395
+        0.061
       ],
       [
         "engulfs",
-        0.0221
+        0.1186
       ],
       [
         "highway",
-        0.033
+        0.0975
       ]
     ],
     "top_trigger_tokens": [
       [
-        "california",
-        0.1775
+        "engulfs",
+        0.1186
       ],
       [
-        "northern",
-        0.162
+        "highway",
+        0.0975
+      ],
+      [
+        "residents",
+        0.0963
       ],
       [
         "wildfire",
-        0.1465
-      ],
-      [
-        "evacuation",
-        0.0835
+        0.0869
       ]
     ]
   },
   {
     "raw_text": "Magnitude 6.2 earthquake hits coastal town, multiple buildings damaged and emergency crews deployed.",
     "cleaned_text": "magnitude 6 2 earthquake hits coastal town multiple buildings damaged and emergency crews deployed",
-    "bilstm_prob": 0.9975,
-    "bilstm_label": "Real Disaster",
+    "bilstm_prob": 0.9955,
+    "bilstm_label": "Informative Crisis",
     "severity": "CRITICAL ALERT",
-    "baseline_prob": 0.717,
-    "baseline_label": "Real Disaster",
+    "baseline_prob": 0.9941,
+    "baseline_label": "Informative Crisis",
     "token_attention": [
       [
         "magnitude",
-        0.0374
+        0.1171
       ],
       [
         "6",
-        0.0181
+        0.0728
       ],
       [
         "2",
-        0.055
+        0.07
       ],
       [
         "earthquake",
-        0.1174
+        0.1097
       ],
       [
         "hits",
-        0.0714
+        0.0868
       ],
       [
         "coastal",
-        0.0804
+        0.0764
       ],
       [
         "town",
-        0.0369
+        0.0686
       ],
       [
         "multiple",
-        0.1216
+        0.0761
       ],
       [
         "buildings",
-        0.1065
+        0.0706
       ],
       [
         "damaged",
-        0.0855
+        0.0992
       ],
       [
         "and",
-        0.0724
+        0.0396
       ],
       [
         "emergency",
-        0.0853
+        0.0533
       ],
       [
         "crews",
-        0.0739
+        0.0303
       ],
       [
         "deployed",
-        0.0382
+        0.0294
       ]
     ],
     "top_trigger_tokens": [
       [
-        "multiple",
-        0.1216
+        "magnitude",
+        0.1171
       ],
       [
         "earthquake",
-        0.1174
-      ],
-      [
-        "buildings",
-        0.1065
+        0.1097
       ],
       [
         "damaged",
-        0.0855
+        0.0992
+      ],
+      [
+        "hits",
+        0.0868
       ]
     ]
   },
   {
     "raw_text": "My inbox is completely flooded with unread emails after taking two days off lol",
     "cleaned_text": "my inbox is completely flooded with unread emails after taking two days off lol",
-    "bilstm_prob": 0.1095,
-    "bilstm_label": "Not a Disaster",
-    "severity": "NON-DISASTER",
-    "baseline_prob": 0.33,
-    "baseline_label": "Not a Disaster",
+    "bilstm_prob": 0.1766,
+    "bilstm_label": "Not Informative",
+    "severity": "NON-CRISIS",
+    "baseline_prob": 0.578,
+    "baseline_label": "Informative Crisis",
     "token_attention": [
       [
         "my",
-        0.137
+        0.0496
       ],
       [
         "inbox",
-        0.0471
+        0.0351
       ],
       [
         "is",
-        0.0853
+        0.0397
       ],
       [
         "completely",
-        0.0818
+        0.1344
       ],
       [
         "flooded",
-        0.0923
+        0.3987
       ],
       [
         "with",
-        0.0683
+        0.0581
       ],
       [
         "unread",
-        0.0325
+        0.0324
       ],
       [
         "emails",
-        0.0654
+        0.039
       ],
       [
         "after",
-        0.0607
+        0.0423
       ],
       [
         "taking",
-        0.1191
+        0.0465
       ],
       [
         "two",
-        0.0472
+        0.035
       ],
       [
         "days",
-        0.0539
+        0.0293
       ],
       [
         "off",
-        0.0554
+        0.0287
       ],
       [
         "lol",
-        0.0541
+        0.0312
       ]
     ],
     "top_trigger_tokens": [
       [
-        "my",
-        0.137
-      ],
-      [
-        "taking",
-        0.1191
-      ],
-      [
         "flooded",
-        0.0923
+        0.3987
       ],
       [
-        "is",
-        0.0853
+        "completely",
+        0.1344
+      ],
+      [
+        "with",
+        0.0581
+      ],
+      [
+        "my",
+        0.0496
       ]
     ]
   },
   {
     "raw_text": "Just dropped my new playlist and every single track is straight fire!! #music",
     "cleaned_text": "just dropped my new playlist and every single track is straight fire music",
-    "bilstm_prob": 0.0369,
-    "bilstm_label": "Not a Disaster",
-    "severity": "NON-DISASTER",
-    "baseline_prob": 0.1313,
-    "baseline_label": "Not a Disaster",
+    "bilstm_prob": 0.0131,
+    "bilstm_label": "Not Informative",
+    "severity": "NON-CRISIS",
+    "baseline_prob": 0.0647,
+    "baseline_label": "Not Informative",
     "token_attention": [
       [
         "just",
-        0.0371
+        0.038
       ],
       [
         "dropped",
-        0.0301
+        0.0365
       ],
       [
         "my",
-        0.0413
+        0.0443
       ],
       [
         "new",
-        0.0563
+        0.0477
       ],
       [
         "playlist",
-        0.0705
+        0.0491
       ],
       [
         "and",
-        0.0514
+        0.046
       ],
       [
         "every",
-        0.0514
+        0.0492
       ],
       [
         "single",
-        0.0349
+        0.0478
       ],
       [
         "track",
-        0.0747
+        0.0536
       ],
       [
         "is",
-        0.101
+        0.0633
       ],
       [
         "straight",
-        0.142
+        0.1044
       ],
       [
         "fire",
-        0.1255
+        0.2359
       ],
       [
         "music",
-        0.1838
+        0.1842
       ]
     ],
     "top_trigger_tokens": [
       [
+        "fire",
+        0.2359
+      ],
+      [
         "music",
-        0.1838
+        0.1842
       ],
       [
         "straight",
-        0.142
-      ],
-      [
-        "fire",
-        0.1255
+        0.1044
       ],
       [
         "is",
-        0.101
+        0.0633
       ]
     ]
   },
   {
     "raw_text": "Watching a disaster movie tonight with way too much popcorn on the couch.",
     "cleaned_text": "watching a disaster movie tonight with way too much popcorn on the couch",
-    "bilstm_prob": 0.7397,
-    "bilstm_label": "Real Disaster",
-    "severity": "HIGH RISK",
-    "baseline_prob": 0.4352,
-    "baseline_label": "Not a Disaster",
+    "bilstm_prob": 0.2838,
+    "bilstm_label": "Not Informative",
+    "severity": "NON-CRISIS",
+    "baseline_prob": 0.1183,
+    "baseline_label": "Not Informative",
     "token_attention": [
       [
         "watching",
-        0.0707
+        0.0817
       ],
       [
         "a",
-        0.0445
+        0.0894
       ],
       [
         "disaster",
-        0.1036
+        0.2797
       ],
       [
         "movie",
-        0.0491
+        0.0693
       ],
       [
         "tonight",
-        0.0964
+        0.0473
       ],
       [
         "with",
-        0.0758
+        0.0504
       ],
       [
         "way",
-        0.0813
+        0.0688
       ],
       [
         "too",
-        0.139
+        0.0411
       ],
       [
         "much",
-        0.1589
+        0.0406
       ],
       [
         "popcorn",
-        0.0527
+        0.0448
       ],
       [
         "on",
-        0.0527
+        0.0373
       ],
       [
         "the",
-        0.0382
+        0.0491
       ],
       [
         "couch",
-        0.037
+        0.1006
       ]
     ],
     "top_trigger_tokens": [
       [
-        "much",
-        0.1589
-      ],
-      [
-        "too",
-        0.139
-      ],
-      [
         "disaster",
-        0.1036
+        0.2797
       ],
       [
-        "tonight",
-        0.0964
+        "couch",
+        0.1006
+      ],
+      [
+        "a",
+        0.0894
+      ],
+      [
+        "watching",
+        0.0817
       ]
     ]
   }

@@ -15,11 +15,11 @@ from sklearn.svm import LinearSVC
 
 
 def get_baseline_models() -> Dict[str, Pipeline]:
-    """Return classical TF-IDF NLP baseline pipelines for fair comparison."""
+    """Return classical TF-IDF NLP baseline pipelines scaled for large crisis corpora."""
     tfidf_params = dict(
         ngram_range=(1, 2),
-        max_features=15000,
-        min_df=2,
+        max_features=30000,
+        min_df=3,
         sublinear_tf=True,
     )
     return {
@@ -47,7 +47,7 @@ def get_baseline_models() -> Dict[str, Pipeline]:
                     "clf",
                     CalibratedClassifierCV(
                         LinearSVC(C=0.5, class_weight="balanced", random_state=42),
-                        cv=5,
+                        cv=3,
                     ),
                 ),
             ]
@@ -76,7 +76,7 @@ class AdditiveAttention(nn.Module):
 
 
 class DisasterBiLSTM(nn.Module):
-    """Bidirectional LSTM with Additive Attention for disaster tweet classification."""
+    """Bidirectional LSTM with Additive Attention for large-scale crisis tweet classification."""
 
     def __init__(
         self,
@@ -94,8 +94,8 @@ class DisasterBiLSTM(nn.Module):
             "num_layers": num_layers,
             "dropout": dropout,
         }
-        self.embedding = nn.Embedding(vocab_size, embed_dim, padding_idx=0, max_norm=2.0)
-        self.embed_drop = nn.Dropout(dropout)
+        self.embedding = nn.Embedding(vocab_size, embed_dim, padding_idx=0)
+        self.embed_drop = nn.Dropout(dropout * 0.8)
         self.lstm = nn.LSTM(
             embed_dim,
             hidden_dim,

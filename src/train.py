@@ -1,4 +1,4 @@
-"""End-to-end training, evaluation, and visualization pipeline for CrisisLens."""
+"""End-to-end training, evaluation, and visualization pipeline on CrisisBench-English."""
 
 from __future__ import annotations
 
@@ -28,9 +28,9 @@ from src.data_loader import SEED, load_and_prepare_splits
 from src.models import DisasterBiLSTM, get_baseline_models
 from src.preprocessing import TweetDataset, Vocabulary
 
-MAX_LEN = 48
-BATCH_SIZE = 64
-EPOCHS = 15
+MAX_LEN = 56
+BATCH_SIZE = 256
+EPOCHS = 12
 
 
 def set_seed(seed: int = SEED) -> None:
@@ -105,10 +105,12 @@ def train_bilstm(
     num_neg = float((train_df["target"] == 0).sum())
     pos_weight = torch.tensor([num_neg / max(num_pos, 1.0)], dtype=torch.float32, device=device)
 
-    model = DisasterBiLSTM(vocab_size=len(vocab), embed_dim=64, hidden_dim=64, num_layers=1, dropout=0.45).to(device)
+    model = DisasterBiLSTM(
+        vocab_size=len(vocab), embed_dim=128, hidden_dim=128, num_layers=2, dropout=0.35
+    ).to(device)
     criterion = nn.BCEWithLogitsLoss(pos_weight=pos_weight)
-    optimizer = torch.optim.AdamW(model.parameters(), lr=9e-4, weight_decay=5e-4)
-    scheduler = torch.optim.lr_scheduler.ReduceLROnPlateau(optimizer, mode="max", factor=0.5, patience=2)
+    optimizer = torch.optim.AdamW(model.parameters(), lr=1.5e-3, weight_decay=2e-4)
+    scheduler = torch.optim.lr_scheduler.ReduceLROnPlateau(optimizer, mode="max", factor=0.5, patience=1)
 
     history = {"train_loss": [], "val_loss": [], "train_f1": [], "val_f1": [], "val_acc": []}
     best_val_f1 = -1.0
@@ -160,10 +162,13 @@ def train_bilstm(
             best_val_f1 = val_metrics["f1"]
             best_epoch = epoch
             patience_counter = 0
-            torch.save({"model_state": model.state_dict(), "config": model.config, "max_len": MAX_LEN}, best_state_path)
+            torch.save(
+                {"model_state": model.state_dict(), "config": model.config, "max_len": MAX_LEN},
+                best_state_path,
+            )
         else:
             patience_counter += 1
-            if patience_counter >= 4:
+            if patience_counter >= 3:
                 print(f"Early stopping triggered at epoch {epoch}. Best epoch: {best_epoch} (Val F1={best_val_f1:.4f})")
                 break
 
@@ -174,38 +179,44 @@ def train_bilstm(
 
 
 def save_eda_plot(train_df, eda_summary: dict, outputs_dir: Path) -> None:
-    """Create a 3-panel EDA overview figure."""
+    """Create a 3-panel EDA overview figure for CrisisBench-English."""
     sns.set_theme(style="whitegrid", palette="muted")
-    fig, axes = plt.subplots(1, 3, figsize=(16, 4.8), dpi=180)
+    fig, axes = plt.subplots(1, 3, figsize=(17, 5.0), dpi=180)
 
     # Panel 1: Class Distribution
     counts = eda_summary["class_distribution"]
-    labels = ["Non-Disaster (0)", "Real Disaster (1)"]
-    values = [counts["non_disaster_0"], counts["disaster_1"]]
+    labels = ["Not Informative (0)", "Informative Crisis (1)"]
+    values = [counts["not_informative_0"], counts["informative_1"]]
     bars = axes[0].bar(labels, values, color=["#4C72B0", "#DD514C"], width=0.55)
     axes[0].set_title("Deduplicated Class Distribution", fontweight="bold")
     axes[0].set_ylabel("Number of Tweets")
+    axes[0].set_ylim(0, max(values) * 1.15)
     for bar, val in zip(bars, values):
-        axes[0].text(bar.get_x() + bar.get_width() / 2, val + 60, f"{val:,}", ha="center", fontweight="bold")
+        axes[0].text(bar.get_x() + bar.get_width() / 2, val + max(values) * 0.02, f"{val:,}", ha="center", fontweight="bold")
 
-    # Panel 2: Word Count Distribution by Class
-    for cls, name, color in [(0, "Non-Disaster", "#4C72B0"), (1, "Real Disaster", "#DD514C")]:
-        subset = train_df[train_df["target"] == cls]["word_count"]
-        axes[1].hist(subset, bins=22, alpha=0.55, label=name, color=color, density=True)
-    axes[1].set_title("Tweet Word Count Density", fontweight="bold")
+    # Panel 2: Word Count Distribution by Class (clipped <= 50 words for readability)
+    for cls, name, color in [(0, "Not Informative", "#4C72B0"), (1, "Informative Crisis", "#DD514C")]:
+        subset = train_df.loc[(train_df["target"] == cls) & (train_df["word_count"] <= 50), "word_count"]
+        axes[1].hist(subset, bins=25, alpha=0.55, label=name, color=color, density=True)
+    axes[1].set_title("Tweet Word Count Density (<= 50 words)", fontweight="bold")
     axes[1].set_xlabel("Words per Tweet")
     axes[1].set_ylabel("Density")
     axes[1].legend()
 
-    # Panel 3: Top Disaster Keywords
-    kw = eda_summary["top_disaster_keywords"]
-    kw_names = list(kw.keys())[:10][::-1]
-    kw_vals = [kw[k] for k in kw_names]
-    axes[2].barh(kw_names, kw_vals, color="#C44E52")
-    axes[2].set_title("Top 10 Disaster Keywords", fontweight="bold")
-    axes[2].set_xlabel("Disaster Tweet Count")
+    # Panel 3: Top Crisis Events
+    ev = eda_summary["top_events"]
+    ev_names = [k.replace("_", " ").replace("-ontopic", "") for k in list(ev.keys())[:10][::-1]]
+    ev_vals = [ev[k] for k in list(ev.keys())[:10][::-1]]
+    axes[2].barh(ev_names, ev_vals, color="#C44E52")
+    axes[2].set_title("Top 10 Global Disaster Events", fontweight="bold")
+    axes[2].set_xlabel("Tweet Count")
 
-    fig.suptitle("Exploratory Data Analysis — Disaster Tweets Dataset (SDG 13 & SDG 11)", fontsize=13, fontweight="bold", y=1.02)
+    fig.suptitle(
+        f"Exploratory Data Analysis — CrisisBench-English ({eda_summary['raw_rows']:,} Raw -> {eda_summary['deduplicated_rows']:,} Clean Tweets)",
+        fontsize=13,
+        fontweight="bold",
+        y=1.02,
+    )
     plt.tight_layout()
     plt.savefig(outputs_dir / "eda_overview.png", bbox_inches="tight")
     plt.close(fig)
@@ -244,7 +255,6 @@ def save_evaluation_plots(
     outputs_dir: Path,
 ) -> None:
     """Generate model comparison bar chart, ROC curves, and confusion matrices."""
-    # 1. Model Comparison Bar Chart
     model_names = list(metrics_table.keys())
     metric_keys = ["accuracy", "precision", "recall", "f1", "roc_auc"]
     x = np.arange(len(model_names))
@@ -256,19 +266,18 @@ def save_evaluation_plots(
         vals = [metrics_table[name][m] for name in model_names]
         bars = ax.bar(x + (i - 2) * width, vals, width, label=m.upper().replace("_", "-"), color=palette[i])
         for bar, v in zip(bars, vals):
-            ax.text(bar.get_x() + bar.get_width() / 2, v + 0.008, f"{v:.2f}", ha="center", va="bottom", fontsize=7.5)
+            ax.text(bar.get_x() + bar.get_width() / 2, v + 0.006, f"{v:.3f}", ha="center", va="bottom", fontsize=7.0)
 
     ax.set_xticks(x)
     ax.set_xticklabels(model_names, fontweight="bold")
-    ax.set_ylim(0.55, 0.96)
+    ax.set_ylim(0.65, 0.98)
     ax.set_ylabel("Score")
-    ax.set_title("Test Set Performance Comparison Across NLP & Sequence Models", fontweight="bold")
+    ax.set_title(f"Held-Out Test Set Performance Comparison (n = {len(y_test):,} tweets)", fontweight="bold")
     ax.legend(ncol=5, loc="upper center", bbox_to_anchor=(0.5, -0.1))
     plt.tight_layout()
     plt.savefig(outputs_dir / "model_comparison.png", bbox_inches="tight")
     plt.close(fig)
 
-    # 2. Overlaid ROC Curves
     fig, ax = plt.subplots(figsize=(7.5, 6), dpi=180)
     for name, probs in model_probs.items():
         fpr, tpr, _ = roc_curve(y_test, probs)
@@ -276,7 +285,7 @@ def save_evaluation_plots(
         lw = 2.6 if "Bi-LSTM" in name else 1.8
         ax.plot(fpr, tpr, linewidth=lw, label=f"{name} (AUC = {auc_val:.4f})")
     ax.plot([0, 1], [0, 1], "k--", alpha=0.5, label="Random Chance")
-    ax.set_title("ROC Curves on Held-Out Test Set", fontweight="bold")
+    ax.set_title(f"ROC Curves on Held-Out Test Set (n = {len(y_test):,})", fontweight="bold")
     ax.set_xlabel("False Positive Rate")
     ax.set_ylabel("True Positive Rate")
     ax.legend(loc="lower right")
@@ -284,7 +293,6 @@ def save_evaluation_plots(
     plt.savefig(outputs_dir / "roc_curves.png", bbox_inches="tight")
     plt.close(fig)
 
-    # 3. Confusion Matrices (Best Baseline vs Bi-LSTM)
     fig, axes = plt.subplots(1, 2, figsize=(11, 4.5), dpi=180)
     pair = ["TF-IDF + Logistic Regression", "Bi-LSTM + Attention"]
     for ax, name in zip(axes, pair):
@@ -293,10 +301,10 @@ def save_evaluation_plots(
         sns.heatmap(
             cm,
             annot=True,
-            fmt="d",
+            fmt=",d",
             cmap="Blues" if "Logistic" in name else "Reds",
-            xticklabels=["Non-Disaster", "Disaster"],
-            yticklabels=["Non-Disaster", "Disaster"],
+            xticklabels=["Not Informative", "Informative Crisis"],
+            yticklabels=["Not Informative", "Informative Crisis"],
             ax=ax,
         )
         ax.set_title(f"{name}\n(F1 = {metrics_table[name]['f1']:.4f})", fontweight="bold")
@@ -318,13 +326,16 @@ def main() -> None:
     outputs_dir.mkdir(parents=True, exist_ok=True)
 
     train_df, val_df, test_df, eda_summary = load_and_prepare_splits()
+    print(
+        f"Loaded CrisisBench-English: {eda_summary['raw_rows']:,} raw -> {eda_summary['deduplicated_rows']:,} clean "
+        f"(Train: {len(train_df):,} | Val: {len(val_df):,} | Test: {len(test_df):,})"
+    )
     save_eda_plot(train_df, eda_summary, outputs_dir)
 
     y_test = test_df["target"].to_numpy()
     model_probs: Dict[str, np.ndarray] = {}
     metrics_table: Dict[str, Dict[str, float]] = {}
 
-    # 1. Train Classical Baselines
     baselines = get_baseline_models()
     for name, pipeline in baselines.items():
         print(f"Training {name}...")
@@ -335,8 +346,7 @@ def main() -> None:
         if name == "TF-IDF + Logistic Regression":
             joblib.dump(pipeline, models_dir / "tfidf_logreg.joblib")
 
-    # 2. Build Vocabulary & Train Bi-LSTM + Attention
-    vocab = Vocabulary(min_freq=2, max_size=12000).build(train_df["clean_text"])
+    vocab = Vocabulary(min_freq=3, max_size=25000).build(train_df["clean_text"])
     vocab.save(models_dir / "vocab.json")
     print(f"Vocabulary size (built on train split only): {len(vocab):,} tokens")
 
@@ -358,9 +368,12 @@ def main() -> None:
     with open(models_dir / "training_history.json", "w", encoding="utf-8") as f:
         json.dump(history, f, indent=2)
 
-    print("\n=== Test Set Results ===")
+    print("\n=== Held-Out Test Set Results ===")
     for name, m in metrics_table.items():
-        print(f"{name:30s} | Acc: {m['accuracy']:.4f} | Prec: {m['precision']:.4f} | Rec: {m['recall']:.4f} | F1: {m['f1']:.4f} | AUC: {m['roc_auc']:.4f}")
+        print(
+            f"{name:30s} | Acc: {m['accuracy']:.4f} | Prec: {m['precision']:.4f} | "
+            f"Rec: {m['recall']:.4f} | F1: {m['f1']:.4f} | AUC: {m['roc_auc']:.4f}"
+        )
 
 
 if __name__ == "__main__":

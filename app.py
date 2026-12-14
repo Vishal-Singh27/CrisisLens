@@ -1,4 +1,4 @@
-"""Interactive Streamlit dashboard for CrisisLens (SDG 13 & SDG 11 Disaster Tweet Classifier)."""
+"""Interactive Streamlit dashboard for CrisisLens (SDG 13 & SDG 11 Disaster NLP)."""
 
 from __future__ import annotations
 
@@ -52,8 +52,8 @@ def render_attention_html(token_attention: list[tuple[str, float]]) -> str:
 def main() -> None:
     st.title("🚨 CrisisLens: Disaster & Climate Crisis Classifier")
     st.markdown(
-        "**Applied ML & NLP (Bi-LSTM + Additive Attention)** aligned with "
-        "**UN SDG 13 (Climate Action)** & **UN SDG 11 (Sustainable Cities & Communities)**."
+        "**Applied ML & NLP (Bi-LSTM + Additive Attention)** trained on **156k+ CrisisBench tweets** "
+        "for **UN SDG 13 (Climate Action)** & **UN SDG 11 (Sustainable Cities & Communities)**."
     )
 
     models_ready = Path("models/bilstm_disaster.pt").exists() and Path("models/metrics.json").exists()
@@ -72,12 +72,13 @@ def main() -> None:
         st.metric("Bi-LSTM Test F1", f"{bilstm_m.get('f1', 0):.4f}")
         st.metric("Bi-LSTM ROC-AUC", f"{bilstm_m.get('roc_auc', 0):.4f}")
         st.metric("TF-IDF LogReg F1", f"{logreg_m.get('f1', 0):.4f}")
+        st.caption(f"Test set: {eda['splits']['test']:,} unseen tweets")
         st.divider()
         st.subheader("Quick Example Tweets")
         if "tweet_input" not in st.session_state:
             st.session_state["tweet_input"] = SAMPLE_CASES[0]
         for i, sample in enumerate(SAMPLE_CASES):
-            label = "Disaster" if i < 3 else "Metaphor/Noise"
+            label = "Crisis" if i < 3 else "Metaphor/Noise"
             if st.button(f"{label} #{i + 1}", key=f"sample_{i}", use_container_width=True):
                 st.session_state["tweet_input"] = sample
 
@@ -97,17 +98,17 @@ def main() -> None:
             else:
                 res = predictor.predict(user_text)
                 col1, col2, col3 = st.columns(3)
-                is_disaster = res["bilstm_label"] == "Real Disaster"
+                is_crisis = res["bilstm_label"] == "Informative Crisis"
 
                 with col1:
                     st.metric(
                         "Bi-LSTM + Attention",
                         res["bilstm_label"],
                         delta=res["severity"],
-                        delta_color="inverse" if is_disaster else "normal",
+                        delta_color="inverse" if is_crisis else "normal",
                     )
                 with col2:
-                    st.metric("Disaster Probability", f"{res['bilstm_prob']:.1%}")
+                    st.metric("Crisis Probability", f"{res['bilstm_prob']:.1%}")
                     st.progress(min(max(res["bilstm_prob"], 0.0), 1.0))
                 with col3:
                     st.metric(
@@ -128,13 +129,13 @@ def main() -> None:
     with tab2:
         st.subheader("Batch Triage for Incoming Crisis Feeds")
         uploaded = st.file_uploader("Upload a CSV containing a `text` column", type=["csv"])
-        use_sample = st.checkbox("Or run triage on a 25-row sample from the held-out test set", value=True)
+        use_sample = st.checkbox("Or run triage on a 25-row sample from the held-out CrisisBench test set", value=True)
 
         batch_df = None
         if uploaded is not None:
             batch_df = pd.read_csv(uploaded)
-        elif use_sample and Path("data/processed/test.csv").exists():
-            batch_df = pd.read_csv("data/processed/test.csv").head(25)[["text", "keyword"]]
+        elif use_sample and Path("data/processed/test.parquet").exists():
+            batch_df = pd.read_parquet("data/processed/test.parquet").head(25)[["text", "event"]]
 
         if batch_df is not None:
             if "text" not in batch_df.columns:
@@ -143,12 +144,12 @@ def main() -> None:
                 preds = [predictor.predict(str(t)) for t in batch_df["text"]]
                 out_df = batch_df.copy()
                 out_df["bilstm_label"] = [p["bilstm_label"] for p in preds]
-                out_df["disaster_prob"] = [p["bilstm_prob"] for p in preds]
+                out_df["crisis_prob"] = [p["bilstm_prob"] for p in preds]
                 out_df["severity"] = [p["severity"] for p in preds]
                 out_df["top_triggers"] = [
                     ", ".join(tok for tok, _ in p["top_trigger_tokens"][:3]) for p in preds
                 ]
-                out_df = out_df.sort_values("disaster_prob", ascending=False).reset_index(drop=True)
+                out_df = out_df.sort_values("crisis_prob", ascending=False).reset_index(drop=True)
                 st.dataframe(out_df, use_container_width=True)
                 st.download_button(
                     "Download Triaged Results CSV",
@@ -158,13 +159,13 @@ def main() -> None:
                 )
 
     with tab3:
-        st.subheader("Held-Out Test Set Metrics")
+        st.subheader(f"Held-Out Test Set Metrics ({eda['splits']['test']:,} tweets)")
         metrics_df = pd.DataFrame.from_dict(metrics, orient="index")
         st.dataframe(metrics_df.style.highlight_max(axis=0, color="#d4edda"), use_container_width=True)
 
         st.markdown(
-            f"**Dataset Summary:** {eda['raw_rows']:,} raw tweets -> "
-            f"{eda['deduplicated_rows']:,} deduplicated tweets "
+            f"**Dataset ({eda['dataset_name']}):** {eda['raw_rows']:,} raw tweets -> "
+            f"{eda['deduplicated_rows']:,} clean unique tweets "
             f"(Train: {eda['splits']['train']:,} | Val: {eda['splits']['val']:,} | Test: {eda['splits']['test']:,})."
         )
 

@@ -45,5 +45,5 @@ def test_end_to_end_predictor_if_artifacts_exist() -> None:
     predictor = CrisisPredictor("models")
     res = predictor.predict("Wildfire evacuation ordered near highway!")
     assert 0.0 <= res["bilstm_prob"] <= 1.0
-    assert res["bilstm_label"] in {"Real Disaster", "Not a Disaster"}
+    assert res["bilstm_label"] in {"Informative Crisis", "Not Informative"}
     assert len(res["token_attention"]) > 0

@@ -1,102 +1,106 @@
-"""Dataset loading, deduplication, EDA summary generation, and stratified splitting."""
+"""Dataset loading, leakage-free deduplication, and EDA summary for CrisisBench-English (~157k tweets)."""
 
 from __future__ import annotations
 
 import json
+import urllib.request
 from pathlib import Path
 from typing import Tuple
 
 import pandas as pd
-from sklearn.model_selection import train_test_split
 
 from src.preprocessing import clean_tweet
 
 SEED = 42
 
+CRISISBENCH_URLS = {
+    "train": "https://huggingface.co/api/datasets/QCRI/CrisisBench-english/parquet/informativeness/train/0.parquet",
+    "dev": "https://huggingface.co/api/datasets/QCRI/CrisisBench-english/parquet/informativeness/dev/0.parquet",
+    "test": "https://huggingface.co/api/datasets/QCRI/CrisisBench-english/parquet/informativeness/test/0.parquet",
+}
+
+
+def ensure_raw_parquet(raw_dir: Path) -> None:
+    """Download CrisisBench-English informativeness parquet splits if not already cached."""
+    raw_dir.mkdir(parents=True, exist_ok=True)
+    for split, url in CRISISBENCH_URLS.items():
+        target = raw_dir / f"{split}.parquet"
+        if not target.exists():
+            print(f"Downloading CrisisBench {split} split from Hugging Face...")
+            urllib.request.urlretrieve(url, target)
+
+
+def _prepare_split(df: pd.DataFrame) -> pd.DataFrame:
+    out = pd.DataFrame()
+    out["text"] = df["text"].astype(str)
+    out["event"] = df["event"].fillna("unknown").astype(str)
+    out["source"] = df["source"].fillna("unknown").astype(str)
+    out["clean_text"] = out["text"].apply(clean_tweet)
+    out["target"] = (df["class_label"].astype(str) == "informative").astype(int)
+    out["word_count"] = out["text"].str.split().str.len()
+    out["char_count"] = out["text"].str.len()
+    out = out[out["clean_text"].str.len() > 0].copy()
+    return out
+
 
 def load_and_prepare_splits(
-    raw_path: str | Path = "data/raw/disaster_tweets.csv",
+    raw_dir: str | Path = "data/raw/crisisbench",
     processed_dir: str | Path = "data/processed",
-    seed: int = SEED,
 ) -> Tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame, dict]:
-    """Load raw disaster tweets, deduplicate cleanly, and create stratified train/val/test splits.
-
-    Deduplicates based on normalized tweet text (resolving rare conflicting labels via majority
-    vote, dropping exact 50/50 ties) so there is zero leakage across splits.
-    """
-    raw_path = Path(raw_path)
+    """Load CrisisBench-English (156,899 tweets), remove cross-split text leakage, and save splits."""
+    raw_dir = Path(raw_dir)
     processed_dir = Path(processed_dir)
     processed_dir.mkdir(parents=True, exist_ok=True)
 
-    df = pd.read_csv(raw_path)
-    raw_count = len(df)
-    null_counts = df.isnull().sum().to_dict()
+    ensure_raw_parquet(raw_dir)
 
-    df["keyword"] = df["keyword"].fillna("").astype(str).str.replace("%20", " ", regex=False)
-    df["location"] = df["location"].fillna("").astype(str)
-    df["clean_text"] = df["text"].astype(str).apply(clean_tweet)
-    df["word_count"] = df["text"].astype(str).str.split().str.len()
-    df["char_count"] = df["text"].astype(str).str.len()
+    raw_train = pd.read_parquet(raw_dir / "train.parquet")
+    raw_dev = pd.read_parquet(raw_dir / "dev.parquet")
+    raw_test = pd.read_parquet(raw_dir / "test.parquet")
+    raw_total = len(raw_train) + len(raw_dev) + len(raw_test)
 
-    # Resolve duplicate texts by taking target mean; drop exact 0.5 ambiguous ties
-    grouped = (
-        df.groupby("clean_text", as_index=False)
-        .agg(
-            text=("text", "first"),
-            keyword=("keyword", "first"),
-            target_mean=("target", "mean"),
-            word_count=("word_count", "first"),
-            char_count=("char_count", "first"),
-        )
-    )
-    grouped = grouped[grouped["clean_text"].str.len() > 0].copy()
-    grouped = grouped[grouped["target_mean"] != 0.5].copy()
-    grouped["target"] = (grouped["target_mean"] > 0.5).astype(int)
-    grouped = grouped.drop(columns=["target_mean"]).reset_index(drop=True)
+    train_df = _prepare_split(raw_train).drop_duplicates(subset=["clean_text"]).reset_index(drop=True)
+    train_texts = set(train_df["clean_text"])
 
-    # Stratified 70% train / 15% val / 15% test split
-    train_df, temp_df = train_test_split(
-        grouped, test_size=0.30, stratify=grouped["target"], random_state=seed
-    )
-    val_df, test_df = train_test_split(
-        temp_df, test_size=0.50, stratify=temp_df["target"], random_state=seed
-    )
+    val_df = _prepare_split(raw_dev).drop_duplicates(subset=["clean_text"])
+    val_df = val_df[~val_df["clean_text"].isin(train_texts)].reset_index(drop=True)
+    seen_texts = train_texts | set(val_df["clean_text"])
 
-    train_df = train_df.reset_index(drop=True)
-    val_df = val_df.reset_index(drop=True)
-    test_df = test_df.reset_index(drop=True)
+    test_df = _prepare_split(raw_test).drop_duplicates(subset=["clean_text"])
+    test_df = test_df[~test_df["clean_text"].isin(seen_texts)].reset_index(drop=True)
 
-    train_df.to_csv(processed_dir / "train.csv", index=False)
-    val_df.to_csv(processed_dir / "val.csv", index=False)
-    test_df.to_csv(processed_dir / "test.csv", index=False)
+    train_df.to_parquet(processed_dir / "train.parquet", index=False)
+    val_df.to_parquet(processed_dir / "val.parquet", index=False)
+    test_df.to_parquet(processed_dir / "test.parquet", index=False)
 
-    top_disaster_keywords = (
-        df[df["target"] == 1]["keyword"]
-        .replace("", pd.NA)
-        .dropna()
+    combined = pd.concat([train_df, val_df, test_df], ignore_index=True)
+    top_events = (
+        combined[combined["event"] != "disaster_events"]["event"]
         .value_counts()
-        .head(12)
+        .head(10)
         .to_dict()
     )
+    top_sources = combined["source"].value_counts().head(10).to_dict()
 
     eda_summary = {
-        "raw_rows": int(raw_count),
-        "deduplicated_rows": int(len(grouped)),
-        "removed_duplicates_or_ties": int(raw_count - len(grouped)),
-        "null_counts_raw": {k: int(v) for k, v in null_counts.items()},
+        "dataset_name": "QCRI/CrisisBench-english (Informativeness)",
+        "raw_rows": int(raw_total),
+        "deduplicated_rows": int(len(combined)),
+        "removed_duplicates_or_leakage": int(raw_total - len(combined)),
         "class_distribution": {
-            "non_disaster_0": int((grouped["target"] == 0).sum()),
-            "disaster_1": int((grouped["target"] == 1).sum()),
+            "not_informative_0": int((combined["target"] == 0).sum()),
+            "informative_1": int((combined["target"] == 1).sum()),
         },
         "splits": {
             "train": int(len(train_df)),
             "val": int(len(val_df)),
             "test": int(len(test_df)),
         },
-        "avg_word_count": round(float(grouped["word_count"].mean()), 2),
-        "max_word_count": int(grouped["word_count"].max()),
-        "avg_char_count": round(float(grouped["char_count"].mean()), 2),
-        "top_disaster_keywords": {str(k): int(v) for k, v in top_disaster_keywords.items()},
+        "avg_word_count": round(float(combined["word_count"].mean()), 2),
+        "p99_word_count": int(combined["word_count"].quantile(0.99)),
+        "avg_char_count": round(float(combined["char_count"].mean()), 2),
+        "top_events": {str(k): int(v) for k, v in top_events.items()},
+        "top_sources": {str(k): int(v) for k, v in top_sources.items()},
     }
 
     with open(processed_dir / "eda_summary.json", "w", encoding="utf-8") as f:

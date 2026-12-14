@@ -24,7 +24,7 @@ def classify_severity(prob: float) -> str:
         return "HIGH RISK"
     if prob >= 0.50:
         return "MODERATE WATCH"
-    return "NON-DISASTER"
+    return "NON-CRISIS"
 
 
 class CrisisPredictor:
@@ -65,10 +65,10 @@ class CrisisPredictor:
             "raw_text": raw_text,
             "cleaned_text": cleaned,
             "bilstm_prob": round(bilstm_prob, 4),
-            "bilstm_label": "Real Disaster" if bilstm_prob >= 0.5 else "Not a Disaster",
+            "bilstm_label": "Informative Crisis" if bilstm_prob >= 0.5 else "Not Informative",
             "severity": classify_severity(bilstm_prob),
             "baseline_prob": round(baseline_prob, 4),
-            "baseline_label": "Real Disaster" if baseline_prob >= 0.5 else "Not a Disaster",
+            "baseline_label": "Informative Crisis" if baseline_prob >= 0.5 else "Not Informative",
             "token_attention": [(tok, round(w, 4)) for tok, w in token_attention],
             "top_trigger_tokens": [(tok, round(w, 4)) for tok, w in top_tokens],
         }
@@ -105,17 +105,17 @@ def generate_io_snapshots(
     ax.text(
         50,
         96.8,
-        "CrisisLens — Live Model Input & Output Snapshots (Bi-LSTM + Attention)",
+        "CrisisLens — Live Model Input & Output Snapshots (156k CrisisBench Corpus)",
         ha="center",
         va="center",
-        fontsize=14,
+        fontsize=13.5,
         fontweight="bold",
         color="#1B263B",
     )
     ax.text(
         50,
         93.6,
-        "Demonstrating real emergency detection vs. metaphorical language disambiguation (SDG 13 & SDG 11)",
+        "Bi-LSTM + Additive Attention emergency triage vs. metaphorical/noise filtering (SDG 13 & SDG 11)",
         ha="center",
         va="center",
         fontsize=9.5,
@@ -127,7 +127,7 @@ def generate_io_snapshots(
 
     for idx, item in enumerate(results):
         y = top_y - idx * (row_height + 1.4)
-        is_disaster = item["bilstm_label"] == "Real Disaster"
+        is_disaster = item["bilstm_label"] == "Informative Crisis"
         accent = "#C1121F" if is_disaster else "#2A9D8F"
         bg = "#FFF5F5" if is_disaster else "#F2FBF9"
 

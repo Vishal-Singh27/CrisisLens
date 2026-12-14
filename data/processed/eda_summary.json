@@ -1,38 +1,42 @@
 {
-  "raw_rows": 7613,
-  "deduplicated_rows": 6857,
-  "removed_duplicates_or_ties": 756,
-  "null_counts_raw": {
-    "id": 0,
-    "keyword": 61,
-    "location": 2533,
-    "text": 0,
-    "target": 0
-  },
+  "dataset_name": "QCRI/CrisisBench-english (Informativeness)",
+  "raw_rows": 156899,
+  "deduplicated_rows": 156847,
+  "removed_duplicates_or_leakage": 52,
   "class_distribution": {
-    "non_disaster_0": 4074,
-    "disaster_1": 2783
+    "not_informative_0": 62828,
+    "informative_1": 94019
   },
   "splits": {
-    "train": 4799,
-    "val": 1029,
-    "test": 1029
+    "train": 109765,
+    "val": 16001,
+    "test": 31081
   },
-  "avg_word_count": 14.9,
-  "max_word_count": 31,
-  "avg_char_count": 99.84,
-  "top_disaster_keywords": {
-    "derailment": 39,
-    "outbreak": 39,
-    "wreckage": 39,
-    "debris": 37,
-    "oil spill": 37,
-    "typhoon": 37,
-    "evacuated": 32,
-    "rescuers": 32,
-    "suicide bomb": 32,
-    "suicide bombing": 32,
-    "nuclear disaster": 31,
-    "razed": 31
+  "avg_word_count": 15.74,
+  "p99_word_count": 39,
+  "avg_char_count": 106.26,
+  "top_events": {
+    "2015_nepal_earthquake": 11020,
+    "2012_sandy_hurricane-ontopic": 8893,
+    "2013_oklahoma_tornado-ontopic": 8809,
+    "2013_alberta_floods-ontopic": 8724,
+    "2013_boston_bombings-ontopic": 8661,
+    "2013_west_texas": 8027,
+    "2014_philippines_typhoon-hagupit": 7290,
+    "2013_queensland_floods-ontopic": 6554,
+    "hurricane_irma": 4003,
+    "hurricane_harvey": 3992
+  },
+  "top_sources": {
+    "crisislext6": 49668,
+    "drd-figureeight-multimedia": 20660,
+    "crisisnlp-volunteers": 20456,
+    "crisisnlp-cf": 16701,
+    "crisismmd": 16019,
+    "crisislext26": 14472,
+    "dsm-cf": 8763,
+    "aidr_system": 6868,
+    "iscram13": 2464,
+    "swdm13": 776
   }
 }
