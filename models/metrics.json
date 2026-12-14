@@ -1,0 +1,30 @@
+{
+  "TF-IDF + Naive Bayes": {
+    "accuracy": 0.7852,
+    "precision": 0.8427,
+    "recall": 0.5779,
+    "f1": 0.6856,
+    "roc_auc": 0.843
+  },
+  "TF-IDF + Logistic Regression": {
+    "accuracy": 0.7862,
+    "precision": 0.7385,
+    "recall": 0.7314,
+    "f1": 0.7349,
+    "roc_auc": 0.8424
+  },
+  "TF-IDF + Linear SVM": {
+    "accuracy": 0.793,
+    "precision": 0.7818,
+    "recall": 0.6787,
+    "f1": 0.7266,
+    "roc_auc": 0.8386
+  },
+  "Bi-LSTM + Attention": {
+    "accuracy": 0.7668,
+    "precision": 0.7044,
+    "recall": 0.7314,
+    "f1": 0.7176,
+    "roc_auc": 0.8303
+  }
+}

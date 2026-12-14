@@ -105,9 +105,9 @@ def train_bilstm(
     num_neg = float((train_df["target"] == 0).sum())
     pos_weight = torch.tensor([num_neg / max(num_pos, 1.0)], dtype=torch.float32, device=device)
 
-    model = DisasterBiLSTM(vocab_size=len(vocab), embed_dim=128, hidden_dim=128, num_layers=2, dropout=0.4).to(device)
+    model = DisasterBiLSTM(vocab_size=len(vocab), embed_dim=64, hidden_dim=64, num_layers=1, dropout=0.45).to(device)
     criterion = nn.BCEWithLogitsLoss(pos_weight=pos_weight)
-    optimizer = torch.optim.AdamW(model.parameters(), lr=1.2e-3, weight_decay=2e-4)
+    optimizer = torch.optim.AdamW(model.parameters(), lr=9e-4, weight_decay=5e-4)
     scheduler = torch.optim.lr_scheduler.ReduceLROnPlateau(optimizer, mode="max", factor=0.5, patience=2)
 
     history = {"train_loss": [], "val_loss": [], "train_f1": [], "val_f1": [], "val_acc": []}

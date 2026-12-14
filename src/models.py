@@ -94,8 +94,8 @@ class DisasterBiLSTM(nn.Module):
             "num_layers": num_layers,
             "dropout": dropout,
         }
-        self.embedding = nn.Embedding(vocab_size, embed_dim, padding_idx=0)
-        self.embed_drop = nn.Dropout(dropout * 0.8)
+        self.embedding = nn.Embedding(vocab_size, embed_dim, padding_idx=0, max_norm=2.0)
+        self.embed_drop = nn.Dropout(dropout)
         self.lstm = nn.LSTM(
             embed_dim,
             hidden_dim,
