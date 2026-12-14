@@ -129,21 +129,22 @@ Run `streamlit run app.py` to launch the interactive **CrisisLens** web interfac
 ---
 
 ## 8. Links of the Post
-- **GitHub Repository:** `<PASTE_YOUR_GITHUB_REPOSITORY_LINK_HERE>`
+- **GitHub Repository:** https://github.com/Vishal-Singh27/CrisisLens
 - **LinkedIn Project Post:** `<PASTE_YOUR_LINKEDIN_POST_LINK_HERE>`
 
 ---
 
 ### Ready-to-Use LinkedIn Post Draft
-> 🌍 **Applied ML for Climate Action (UN SDG 13 & SDG 11): Building CrisisLens** 🚨
+> 🌍 **Applied ML for Climate Action (UN SDG 13 & SDG 11): Scaling CrisisLens to 156k+ Tweets** 🚨
 >
-> When flash floods, wildfires, or earthquakes strike, social media often carries the earliest eyewitness alerts—but keyword filters drown in noise like *"my inbox is flooded"* or *"this playlist is straight fire."*
+> During earthquakes, wildfires, and flash floods, social media carries vital eyewitness updates—but simple keyword filters drown in noise like *"my inbox is flooded"* or *"this playlist is straight fire."*
 >
-> For my Applied Machine Learning project, I built **CrisisLens**, an NLP & Deep Learning pipeline that detects real disaster alerts from social media streams:
-> ✅ Leakage-free text normalization & deduplication (`7,613` raw $\rightarrow$ `6,857` unique tweets)
-> ✅ Benchmarked **TF-IDF (Naive Bayes, Logistic Regression, Linear SVM)** against a **PyTorch Bi-LSTM with Masked Additive Attention**
+> For my Applied Machine Learning project, I built **CrisisLens**, an NLP & Deep Learning pipeline trained on **156,899 disaster tweets (QCRI/CrisisBench-English)**:
+> ✅ Leakage-free text normalization & deduplication (`109,765` train / `16,001` val / `31,081` test tweets)
+> ✅ Benchmarked **TF-IDF (Naive Bayes, Logistic Regression, Linear SVM)** against a **PyTorch 2-Layer Bi-LSTM with Masked Additive Attention**
+> ✅ **Bi-LSTM + Attention** led all models on `31,081` unseen tweets (**`86.6%` Accuracy | `0.8876` F1 | `0.9345` ROC-AUC**) and correctly filtered figurative language where TF-IDF failed
 > ✅ Built an interactive **Streamlit** triage dashboard with word-level attention heatmaps & batch CSV scoring
 >
-> 💻 Check out the full code, evaluation plots, and documentation on GitHub: `<GITHUB_LINK>`
+> 💻 Full code, evaluation plots, and report on GitHub: https://github.com/Vishal-Singh27/CrisisLens
 >
 > #MachineLearning #NLP #DeepLearning #PyTorch #BiLSTM #SDG13 #ClimateAction #SDG11 #AppliedML #DataScience

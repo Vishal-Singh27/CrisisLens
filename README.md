@@ -89,5 +89,5 @@ pytest -v
 
 ## Documentation & Social Links
 - Full Academic Report: [`docs/PROJECT_REPORT.md`](docs/PROJECT_REPORT.md)
-- GitHub Repository: `<ADD_YOUR_GITHUB_REPO_URL>`
+- GitHub Repository: https://github.com/Vishal-Singh27/CrisisLens
 - LinkedIn Project Post: `<ADD_YOUR_LINKEDIN_POST_URL>`
