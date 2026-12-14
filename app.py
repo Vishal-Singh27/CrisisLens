@@ -96,6 +96,13 @@ def main() -> None:
             label = "Crisis" if i < 3 else "Metaphor/Noise"
             if st.button(f"{label} #{i + 1}", key=f"sample_{i}", width="stretch"):
                 st.session_state["tweet_input"] = sample
+        st.divider()
+        st.subheader("Collaborators")
+        st.markdown(
+            "- **Vishal Singh** (`25225028`)\n"
+            "- **Shradha Verma** (`25225021`)\n"
+            "- **Yasmin Devaragattu** (`25225010`)"
+        )
 
     tab1, tab2, tab3 = st.tabs(
         ["🔍 Live Triage & Attention", "📂 Batch Emergency Triage", "📊 Evaluation & EDA"]

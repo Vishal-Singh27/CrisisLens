@@ -4,9 +4,16 @@
 [![UN SDG 11](https://img.shields.io/badge/UN%20SDG-11%20Sustainable%20Cities-FD9D24)](https://sdgs.un.org/goals/goal11)
 [![Dataset](https://img.shields.io/badge/Corpus-156%2C899%20Crisis%20Tweets-blue)](https://huggingface.co/datasets/QCRI/CrisisBench-english)
 [![PyTorch](https://img.shields.io/badge/PyTorch-Bi--LSTM%20%2B%20Attention-EE4C2C)](https://pytorch.org/)
-[![Streamlit](https://img.shields.io/badge/Demo-Streamlit-FF4B4B)](https://streamlit.io/)
+[![Streamlit](https://img.shields.io/badge/Live%20Demo-Streamlit%20Cloud-FF4B4B)](https://crisis-lens.streamlit.app/)
 
 > **Applied Machine Learning Project** aligned with **UN SDG 13 (Climate Action)** and **UN SDG 11 (Sustainable Cities and Communities)** — trained on **156,899 real-world disaster tweets** from **QCRI/CrisisBench-English** to distinguish actionable emergency reports from metaphorical or non-informative social media posts.
+
+### Collaborators
+| Name | Registration No. |
+| :--- | :---: |
+| **Vishal Singh** | `25225028` |
+| **Shradha Verma** | `25225021` |
+| **Yasmin Devaragattu** | `25225010` |
 
 ---
 
@@ -89,5 +96,6 @@ pytest -v
 
 ## Documentation & Social Links
 - Full Academic Report: [`docs/PROJECT_REPORT.md`](docs/PROJECT_REPORT.md)
+- Live Streamlit App: https://crisis-lens.streamlit.app/
 - GitHub Repository: https://github.com/Vishal-Singh27/CrisisLens
-- LinkedIn Project Post: `<ADD_YOUR_LINKEDIN_POST_URL>`
+- LinkedIn Project / Post: `<ADD_YOUR_LINKEDIN_PROJECTS_OR_POST_URL>`
